@@ -1,0 +1,46 @@
+# =====================================================================
+# Improved configuration : our proposed contribution.
+# Improvements over the reference paper (Işık et al., 2025):
+#   1. Class-Balanced Focal Loss   (replaces CE+label_smoothing)
+#   2. SpecAugment                 (frequency + time masking)
+#   3. Mixup                       (alpha=0.2 on the spectrogram)
+#   4. Waveform-level augmentation (noise / shift / gain)
+#   5. Adaptive SAM (ASAM)         (rho=0.5)
+#   6. Cosine LR + warmup          (2 warmup epochs)
+#   7. Differential learning rate  (head LR = 10x backbone LR)
+# Use evaluate.py --use_tta for an extra +0.3 / +0.5 % from TTA.
+# =====================================================================
+
+# Data
+data_path: ./icbhi_ast_16k_8s.npz
+checkpoint_dir: ./checkpoints
+exp_name: improved_ast_asam
+
+# Training
+epochs: 30
+batch_size: 8
+lr: 1.0e-5
+weight_decay: 1.0e-4
+seed: 42
+num_workers: 2
+amp: false
+
+# Adaptive SAM with a larger rho (recommended for ASAM).
+rho: 0.5
+use_asam: true
+
+# Class-balanced Focal Loss.
+loss: cb_focal
+focal_gamma: 2.0
+label_smoothing: 0.1
+
+# Augmentations.
+use_specaugment: true
+use_mixup: true
+mixup_alpha: 0.2
+use_waveaug: true
+
+# LR schedule.
+scheduler: cosine_warmup
+warmup_epochs: 2
+differential_lr: true
